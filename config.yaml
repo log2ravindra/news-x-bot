@@ -1,0 +1,87 @@
+# news-x-bot configuration
+
+db_path: data/newsbot.db
+
+feeds:
+  # --- US markets ---
+  - {name: CNBC Top News,     url: "https://www.cnbc.com/id/100003114/device/rss/rss.html", market: US,     weight: 1.0}
+  - {name: CNBC Finance,      url: "https://www.cnbc.com/id/10000664/device/rss/rss.html",  market: US,     weight: 1.0}
+  - {name: MarketWatch Top,   url: "https://feeds.content.dowjones.io/public/rss/mw_topstories", market: US, weight: 1.0}
+  - {name: MarketWatch Pulse, url: "https://feeds.content.dowjones.io/public/rss/mw_marketpulse", market: US, weight: 0.9}
+  - {name: Federal Reserve,   url: "https://www.federalreserve.gov/feeds/press_all.xml",    market: US,     weight: 1.5}
+  - {name: SEC Press,         url: "https://www.sec.gov/news/pressreleases.rss",            market: US,     weight: 1.2}
+  # --- Global (enabled; tag market so you can filter later) ---
+  - {name: BBC Business,      url: "http://feeds.bbci.co.uk/news/business/rss.xml",         market: GLOBAL, weight: 0.9}
+  - {name: ECB Press,         url: "https://www.ecb.europa.eu/rss/press.html",              market: GLOBAL, weight: 1.5}
+
+# Which markets to post about
+markets: [US, GLOBAL]
+
+pipeline:
+  max_age_hours: 6          # ignore items older than this
+  dedupe_window_hours: 24
+  dedupe_similarity: 0.55   # token Jaccard on titles
+  score_threshold: 3.0
+  max_candidates_per_run: 3
+  request_timeout: 15
+
+# Keyword weights (case-insensitive, word-boundary match)
+keywords:
+  breaking: 3
+  "fed": 2
+  "federal reserve": 2
+  "rate cut": 2.5
+  "rate hike": 2.5
+  inflation: 2
+  cpi: 2
+  "jobs report": 2
+  payrolls: 2
+  gdp: 1.5
+  earnings: 1.5
+  beats: 1
+  misses: 1
+  guidance: 1
+  plunge: 2
+  plunges: 2
+  surge: 2
+  surges: 2
+  soar: 1.5
+  soars: 1.5
+  tumble: 1.5
+  tumbles: 1.5
+  crash: 2
+  bankruptcy: 2
+  merger: 1.5
+  acquire: 1.5
+  acquisition: 1.5
+  "s&p 500": 1.5
+  nasdaq: 1
+  dow: 1
+  treasury: 1
+  yields: 1
+  oil: 1
+  opec: 1.5
+  tariff: 1.5
+  tariffs: 1.5
+  sec: 1
+  ipo: 1.5
+  bitcoin: 1
+  downgrade: 1
+  upgrade: 1
+
+llm:
+  enabled: true
+  model: claude-haiku-5-5
+  max_chars: 240            # leaves room for "\n" + 23-char t.co link
+
+posting:
+  approval: console         # console | telegram | auto
+  max_posts_per_day: 10
+  max_links_per_day: 2      # link posts cost ~$0.20 each; others ~$0.015
+  daily_budget_usd: 1.00    # hard cap, enforced before every post
+  cost_plain_usd: 0.015
+  cost_link_usd: 0.20
+  disclaimer_footer: ""     # e.g. "Not financial advice." (counts toward length)
+
+serve:
+  interval_minutes: 5
